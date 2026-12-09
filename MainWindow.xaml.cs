@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Net.NetworkInformation;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
-namespace qwe
+namespace Lab13
 {
     public class tov
     {
@@ -22,11 +23,10 @@ namespace qwe
         public string img { get; set; }
         public string fn { get; set; }
     }
-    public partial class MainWindow : Window
+    public partial class CatalogWindow : Window
     {
-        // потом вынесу
         double b; int n1; string qwe2; List<tov> arr;
-        public MainWindow()
+        public CatalogWindow()
         {
             InitializeComponent();
             arr = new List<tov>();
@@ -37,21 +37,19 @@ namespace qwe
             tov t5 = new tov(); t5.n = "Тапки Home"; t5.k = "Дом"; t5.m = "NoName"; t5.s = "текстиль"; t5.p = 800; t5.q = 20; t5.f = false; t5.fn = "p5.png"; arr.Add(t5);
             tov t6 = new tov(); t6.n = "Босоножки Summer"; t6.k = "Сезон"; t6.m = "Nike"; t6.s = "кожа"; t6.p = 3200; t6.q = 5; t6.f = true; t6.fn = "p6.png"; arr.Add(t6);
             string d = AppDomain.CurrentDomain.BaseDirectory; string lp = Path.Combine(d, "Images", "logo.png");
-            if (File.Exists(lp)) { BitmapImage bi = new BitmapImage(); bi.BeginInit(); bi.UriSource = new Uri(lp); bi.CacheOption = BitmapCacheOption.OnLoad; bi.EndInit(); im1.Source = bi; }
-            doIt(null, null);
+            if (File.Exists(lp)) { BitmapImage bi = new BitmapImage(); bi.BeginInit(); bi.UriSource = new Uri(lp); bi.CacheOption = BitmapCacheOption.OnLoad; bi.EndInit(); imgLogo.Source = bi; }
+            btnFind_Click(null, null);
         }
-        public MainWindow(string uu) : this()
+        public CatalogWindow(string uu) : this()
         {
-            if (uu != null) { if (uu != "") { tUser.Text = uu; } }
+            if (uu != null) { if (uu != "") { tbUser.Text = uu; } }
         }
-        /// старый вариант не трогать
-        // private void Button_Click(object sender, RoutedEventArgs e) { }
-        private void doIt(object sender, RoutedEventArgs e)
+        private void btnFind_Click(object sender, RoutedEventArgs e)
         {
-            string t = tb1.Text; ComboBoxItem c1 = cb1.SelectedItem as ComboBoxItem;
+            string t = txtSearch.Text; ComboBoxItem c1 = cmbManufacturer.SelectedItem as ComboBoxItem;
             if (c1 != null)
             {
-                string mm = c1.Content.ToString(); lst1.Items.Clear(); int c = 0; int i = 0;
+                string mm = c1.Content.ToString(); lvProducts.Items.Clear(); int c = 0; int i = 0;
                 while (i < arr.Count)
                 {
                     tov x = arr[i]; bool ok = false;
@@ -66,19 +64,18 @@ namespace qwe
                         if (x.f == true) { if (x.p > 0) { x.p2 = x.p - x.p * 0.25; } else { x.p2 = 0; } } else { x.p2 = x.p; }
                         x.ps = x.p2.ToString("F2") + " руб."; x.f2 = false;
                         if (x.q > 5) { x.qt = "много"; } else { x.qt = "мало"; if (x.q <= 3) { if (x.q > 0) { x.f2 = true; } } }
-                        lst1.Items.Add(x); c = c + 1;
+                        lvProducts.Items.Add(x); c = c + 1;
                     }
                     i = i + 1;
                 }
-                tOut.Text = "найдено: " + c.ToString();
+                tbStatus.Text = "найдено: " + c.ToString();
                 if (c == 0) { MessageBox.Show("ничего", "ошибка!!!!!!", MessageBoxButton.OK, MessageBoxImage.Warning); }
             }
             else { MessageBox.Show("ошибка!!!!!!", "ошибка!!!!!!", MessageBoxButton.OK, MessageBoxImage.Warning); }
         }
-        // почти то же самое
-        private void xx(object sender, RoutedEventArgs e)
+        private void btnDiscountCount_Click(object sender, RoutedEventArgs e)
         {
-            string t = tb1.Text; ComboBoxItem c1 = cb1.SelectedItem as ComboBoxItem;
+            string t = txtSearch.Text; ComboBoxItem c1 = cmbManufacturer.SelectedItem as ComboBoxItem;
             if (c1 == null) { MessageBox.Show("ошибка!!!!!!", "ошибка!!!!!!", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
             string mm = c1.Content.ToString(); int k = 0; int i = 0;
             while (i < arr.Count)
@@ -89,7 +86,7 @@ namespace qwe
                 if (ok) { if (x.f == true) { if (x.p > 0) { k = k + 1; } } }
                 i = i + 1;
             }
-            tOut.Text = "скидок: " + k.ToString();
+            tbStatus.Text = "скидок: " + k.ToString();
         }
     }
 }
