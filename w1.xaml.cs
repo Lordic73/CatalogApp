@@ -2,42 +2,65 @@ using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Media.Imaging;
+
 namespace Lab13
 {
     public partial class LoginWindow : Window
     {
-        string zz;
+        private readonly LoginService _loginService = new LoginService();
+
         public LoginWindow()
         {
             InitializeComponent();
-            string d = AppDomain.CurrentDomain.BaseDirectory; string lp = Path.Combine(d, "Images", "logo.png");
-            if (File.Exists(lp)) { BitmapImage bi = new BitmapImage(); bi.BeginInit(); bi.UriSource = new Uri(lp); bi.CacheOption = BitmapCacheOption.OnLoad; bi.EndInit(); imgLogo.Source = bi; }
+            LoadLogo();
         }
+
+        private void LoadLogo()
+        {
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images", "logo.png");
+            if (File.Exists(path))
+            {
+                BitmapImage bi = new BitmapImage();
+                bi.BeginInit();
+                bi.UriSource = new Uri(path);
+                bi.CacheOption = BitmapCacheOption.OnLoad;
+                bi.EndInit();
+                imgLogo.Source = bi;
+            }
+        }
+
         private void btnLogin_Click(object sender, RoutedEventArgs e)
         {
-            string u = txtLogin.Text; string p = pbPassword.Password;
-            if (u != "")
+            string login = txtLogin.Text;
+            string password = pbPassword.Password;
+
+            if (string.IsNullOrEmpty(login))
             {
-                string d = AppDomain.CurrentDomain.BaseDirectory; string f = Path.Combine(d, "users.txt");
-                if (File.Exists(f))
-                {
-                    string[] a = File.ReadAllLines(f); int i = 0; bool ok = false; string nm = "";
-                    while (i < a.Length)
-                    {
-                        string s = a[i];
-                        if (s != null) { if (s != "") { if (s.StartsWith("#") == false) { string[] t = s.Split(';'); if (t.Length >= 3) { if (t[0] == u) { if (t[1] == p) { ok = true; nm = t[2]; } } } } } }
-                        i = i + 1;
-                    }
-                    if (ok) { if (nm == "") { nm = u; } CatalogWindow w = new CatalogWindow(nm); w.Show(); Close(); }
-                    else { MessageBox.Show("не тот логин", "ошибка!!!!!!", MessageBoxButton.OK, MessageBoxImage.Warning); }
-                }
-                else { MessageBox.Show("нет файла", "ошибка!!!!!!", MessageBoxButton.OK, MessageBoxImage.Warning); }
+                MessageBox.Show(Constants.ErrorMessage, Constants.ErrorMessage, MessageBoxButton.OK, MessageBoxImage.Warning);
+                txtLogin.Focus();
+                return;
             }
-            else { MessageBox.Show("ошибка!!!!!!", "ошибка!!!!!!", MessageBoxButton.OK, MessageBoxImage.Warning); txtLogin.Focus(); }
+
+            string userName = _loginService.Authenticate(login, password);
+
+            if (userName == Constants.FileNotFoundMessage)
+                MessageBox.Show(Constants.FileNotFoundMessage, Constants.ErrorMessage, MessageBoxButton.OK, MessageBoxImage.Warning);
+            else if (userName != null)
+                OpenCatalog(userName);
+            else
+                MessageBox.Show(Constants.InvalidLoginMessage, Constants.ErrorMessage, MessageBoxButton.OK, MessageBoxImage.Warning);
         }
+
         private void btnGuest_Click(object sender, RoutedEventArgs e)
         {
-            CatalogWindow w = new CatalogWindow("гость"); w.Show(); Close();
+            OpenCatalog("гость");
+        }
+
+        private void OpenCatalog(string userName)
+        {
+            var catalog = new CatalogWindow(userName);
+            catalog.Show();
+            Close();
         }
     }
 }
